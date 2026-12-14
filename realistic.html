@@ -70,13 +70,35 @@ for(let side of [-1,1])for(let i=0;i<22;i++)makeTree(side*(9+Math.random()*5),8-
 
 function makeCar(color=0x00c9e8){
  const g=new THREE.Group();
- const body=new THREE.Mesh(new THREE.BoxGeometry(1.65,.48,3.25),mat(color,.28,.65));body.position.y=.65;body.castShadow=true;g.add(body);
- const hood=new THREE.Mesh(new THREE.BoxGeometry(1.55,.22,1.05),mat(color,.24,.6));hood.position.set(0,.91,-.92);g.add(hood);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.22,.62,1.48),mat(0x152a3a,.2,.5));cabin.position.set(0,1.12,.15);cabin.castShadow=true;g.add(cabin);
- const glass=new THREE.Mesh(new THREE.BoxGeometry(1.08,.42,.06),new THREE.MeshStandardMaterial({color:0x8ed8ec,metalness:.45,roughness:.12}));glass.position.set(0,1.17,-.61);g.add(glass);
- const wheelMat=mat(0x11151a,.95);for(const x of [-.88,.88])for(const z of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.22,16),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);w.castShadow=true;g.add(w)}
- const lampMat=new THREE.MeshBasicMaterial({color:0xfff0bb});for(const x of [-.53,.53]){const l=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.06),lampMat);l.position.set(x,.72,-1.64);g.add(l)}
- const tailMat=new THREE.MeshBasicMaterial({color:0xff2437});for(const x of [-.55,.55]){const l=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.06),tailMat);l.position.set(x,.7,1.64);g.add(l)}
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.24,metalness:.72,clearcoat:1,clearcoatRoughness:.12});
+ const dark=mat(0x101923,.32,.35),glassMat=new THREE.MeshPhysicalMaterial({color:0x102b40,roughness:.12,metalness:.35,clearcoat:1,transparent:true,opacity:.94});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.72,.42,3.55),paint);body.position.y=.59;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.58,.18,1.15),paint);hood.position.set(0,.82,-1.12);g.add(hood);
+ const nose=new THREE.Mesh(new THREE.BoxGeometry(1.48,.18,.22),dark);nose.position.set(0,.49,-1.82);g.add(nose);
+ const rear=new THREE.Mesh(new THREE.BoxGeometry(1.55,.2,.32),paint);rear.position.set(0,.78,1.57);g.add(rear);
+ const cabinGeo=new THREE.BufferGeometry();
+ const v=[
+  -.66,.78,-.72, .66,.78,-.72, .66,.78,.83, -.66,.78,.83,
+  -.49,1.38,-.34, .49,1.38,-.34, .49,1.38,.55, -.49,1.38,.55
+ ];
+ cabinGeo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+ cabinGeo.setIndex([0,1,5,0,5,4, 1,2,6,1,6,5, 2,3,7,2,7,6, 3,0,4,3,4,7, 4,5,6,4,6,7]);
+ cabinGeo.computeVertexNormals();
+ const cabin=new THREE.Mesh(cabinGeo,new THREE.MeshStandardMaterial({color:0x183448,roughness:.25,metalness:.35,side:THREE.DoubleSide}));cabin.castShadow=true;g.add(cabin);
+ function pane(points){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();const m=new THREE.Mesh(geo,glassMat);g.add(m)}
+ pane([-.57,.84,-.77,.57,.84,-.77,.43,1.31,-.39,-.43,1.31,-.39]);
+ pane([.57,.84,.87,-.57,.84,.87,-.43,1.31,.62,.43,1.31,.62]);
+ pane([-.675,.86,-.65,-.675,.86,.76,-.505,1.31,.53,-.505,1.31,-.30]);
+ pane([.675,.86,.76,.675,.86,-.65,.505,1.31,-.30,.505,1.31,.53]);
+ const wheelMat=mat(0x090d12,.92,.08),rimMat=new THREE.MeshStandardMaterial({color:0xb9c8d3,metalness:.9,roughness:.22});
+ for(const x of [-.88,.88])for(const z of [-1.12,1.12]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.24,24),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.39,z);w.castShadow=true;g.add(w);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.255,16),rimMat);rim.rotation.z=Math.PI/2;rim.position.set(x*1.01,.39,z);g.add(rim);
+ }
+ const headMat=new THREE.MeshBasicMaterial({color:0xeafaff}),tailMat=new THREE.MeshBasicMaterial({color:0xff1838});
+ for(const x of [-.56,.56]){const h=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.07),headMat);h.position.set(x,.69,-1.79);g.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.42,.13,.07),tailMat);t.position.set(x,.72,1.79);g.add(t)}
+ const spoilerBar=new THREE.Mesh(new THREE.BoxGeometry(1.5,.09,.2),dark);spoilerBar.position.set(0,1.08,1.53);g.add(spoilerBar);
+ for(const x of [-.53,.53]){const support=new THREE.Mesh(new THREE.BoxGeometry(.08,.28,.09),dark);support.position.set(x,.96,1.48);g.add(support)}
  return g;
 }
 const player=makeCar(0x08b9e7);player.position.set(0,0,5);scene.add(player);
